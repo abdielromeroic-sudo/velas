@@ -1,0 +1,1669 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="generator" content="VELAS INVEST v1.0"/>
+<meta name="author" content="VELAS INVEST"/>
+<title>VELAS INVEST</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./rivieri_erp2_v11_assets/css/app.css"/>
+  
+<script src="./rivieri_erp2_v11_assets/js/microxlsx.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="login-screen" class="login-wrap" style="display:none">
+  <div class="login-box">
+    <div class="login-logo" style="font-size:22px;letter-spacing:.5px">VELAS INVEST</div>
+    <div class="login-project">sistema de gestión de proyectos</div>
+    <label class="ll">Usuario</label>
+    <input class="li" id="l-user" value="" placeholder="Usuario…"/>
+    <label class="ll">Contraseña</label>
+    <input class="li" id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <div class="login-err" id="l-err">Usuario o contraseña incorrectos</div>
+    <button class="login-btn" onclick="doLogin()">Ingresar al sistema</button>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:4px">
+      <div style="font-size:8px;color:var(--text3);font-family:var(--display);letter-spacing:.6px;text-transform:uppercase;margin-bottom:3px">Accesos disponibles</div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <div style="font-size:9px;color:var(--text3);font-family:var(--mono);cursor:pointer;padding:3px 6px;border-radius:4px;border:1px solid var(--border)" onclick="document.getElementById('l-user').value='admin';document.getElementById('l-pass').value='rivieri2025'">admin · Administrador completo</div>
+        <div style="font-size:9px;color:var(--text3);font-family:var(--mono);cursor:pointer;padding:3px 6px;border-radius:4px;border:1px solid var(--border)" onclick="document.getElementById('l-user').value='presupuestos';document.getElementById('l-pass').value='pres2025'">presupuestos · Captura y cierre de estimaciones</div>
+        <div style="font-size:9px;color:var(--text3);font-family:var(--mono);cursor:pointer;padding:3px 6px;border-radius:4px;border:1px solid var(--border)" onclick="document.getElementById('l-user').value='direccion';document.getElementById('l-pass').value='dir2025'">direccion · Autorización y pago</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div>
+      <div class="brand-name" style="font-size:13px;letter-spacing:.5px">VELAS INVEST</div>
+      <div class="brand-project">sistema de gestión</div>
+    </div>
+  </div>
+  <div class="topbar-nav">
+    <button class="np active" id="np-home" onclick="goModule('dashboard')"><span class="np-icon">◈</span>Inicio</button>
+    <button class="np" id="np-vivienda" onclick="goModule('vivienda')"><span class="np-icon">🏘️</span>Vivienda</button>
+    <button class="np" id="np-urbanizacion" onclick="goModule('urbanizacion')"><span class="np-icon">🛣️</span>Urbanización</button>
+    <button class="np" id="np-compras" onclick="goModule('compras')"><span class="np-icon">🛒</span>Compras</button>
+    <button class="np" id="np-egresos" onclick="goModule('egresos')"><span class="np-icon">💸</span>Egresos</button>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge" id="role-badge-display">ADMIN</span>
+    <div class="user-chip" onclick="doLogout()">
+      <div class="avatar" id="avatar-display">AD</div>
+      <span class="user-name" id="user-name-display">Administrador</span>
+    </div>
+  </div>
+</div>
+
+<div class="app-layout">
+
+<!-- SIDEBAR — siempre visible -->
+<div class="sidebar" id="main-sidebar">
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
+  <div class="sb-nav-section">
+    <button class="sb-nav-btn active" id="sbn-home" onclick="goModule('dashboard')">
+      <span class="sb-nav-icon" style="font-size:11px;font-weight:800;font-family:var(--display);color:var(--accent)">VI</span>
+      <span style="font-weight:700;letter-spacing:.3px;font-size:10px">VELAS INVEST</span>
+    </button>
+
+    <!-- VIVIENDA -->
+    <button class="sb-nav-btn" id="sbn-vivienda" onclick="toggleSbNav('vivienda')">
+      <span class="sb-nav-icon">🏘️</span><span style="flex:1">Vivienda</span>
+      <span class="sb-nav-arrow" id="sbna-vivienda">▾</span>
+    </button>
+    <div class="sb-nav-sub" id="sbns-vivienda">
+      <button class="sb-sub-btn" id="ssb-viv-presupuesto" onclick="goSubModule('vivienda','presupuesto')">
+        <span style="font-size:11px;opacity:.7">📊</span> Presupuesto
+      </button>
+      <button class="sb-sub-btn" id="ssb-viv-programacion" onclick="goSubModule('vivienda','programacion')">
+        <span style="font-size:11px;opacity:.7">📅</span> Programación
+      </button>
+      <button class="sb-sub-btn" id="ssb-viv-estimaciones" onclick="goSubModule('vivienda','estimaciones')">
+        <span style="font-size:11px;opacity:.7">📋</span> Estimaciones
+      </button>
+    </div>
+
+    <!-- URBANIZACIÓN -->
+    <button class="sb-nav-btn" id="sbn-urbanizacion" onclick="toggleSbNav('urbanizacion')">
+      <span class="sb-nav-icon">🛣️</span><span style="flex:1">Urbanización</span>
+      <span class="sb-nav-arrow" id="sbna-urbanizacion">▾</span>
+    </button>
+    <div class="sb-nav-sub" id="sbns-urbanizacion">
+      <button class="sb-sub-btn" id="ssb-urb-presupuesto" onclick="goSubModule('urbanizacion','presupuesto')">
+        <span style="font-size:11px;opacity:.7">📊</span> Presupuesto
+      </button>
+      <button class="sb-sub-btn" id="ssb-urb-programacion" onclick="goSubModule('urbanizacion','programacion')">
+        <span style="font-size:11px;opacity:.7">📅</span> Programación
+      </button>
+      <button class="sb-sub-btn" id="ssb-urb-estimaciones" onclick="goSubModule('urbanizacion','estimaciones')">
+        <span style="font-size:11px;opacity:.7">📋</span> Estimaciones
+      </button>
+    </div>
+
+    <!-- COMPRAS -->
+    <button class="sb-nav-btn" id="sbn-compras" onclick="goModule('compras')">
+      <span class="sb-nav-icon">🛒</span><span>Compras</span>
+    </button>
+
+    <!-- EGRESOS -->
+    <button class="sb-nav-btn" id="sbn-egresos" onclick="goModule('egresos')">
+      <span class="sb-nav-icon">💸</span><span>Egresos</span>
+    </button>
+
+  </div>
+
+  <!-- SEPARADOR -->
+  <div style="height:1px;background:var(--border);margin:4px 0"></div>
+
+  <!-- ETAPAS — siempre visible -->
+  <div style="flex:1;overflow-y:auto;padding:8px 0">
+    <div style="font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);padding:4px 14px 6px;font-family:var(--display)">Etapas</div>
+
+    <!-- ETAPA 1 -->
+    <div id="sb-etapa-E1-hdr" class="sb-etapa-row" onclick="toggleSbEtapaLotes('E1')">
+      <span class="sb-etapa-arr" id="sb-arr-E1">▶</span>
+      <span class="sb-etapa-name">Etapa 1</span>
+      <span class="sb-etapa-badge-lbl" id="sb-badge-E1"></span>
+      <span class="sb-etapa-status" id="sb-status-E1"></span>
+    </div>
+    <div class="sb-lotes-list" id="sb-lotes-E1" style="display:none">
+      <div class="sb-lotes-inner" id="sb-lotes-inner-E1"></div>
+      <button class="sb-add-lote-btn" onclick="openLoteMo('E1')">+ Agregar lote</button>
+    </div>
+
+    <!-- ETAPA 2 -->
+    <div id="sb-etapa-E2-hdr" class="sb-etapa-row" onclick="toggleSbEtapaLotes('E2')">
+      <span class="sb-etapa-arr" id="sb-arr-E2">▶</span>
+      <span class="sb-etapa-name">Etapa 2</span>
+      <span class="sb-etapa-badge-lbl" id="sb-badge-E2"></span>
+      <span class="sb-etapa-status" id="sb-status-E2"></span>
+    </div>
+    <div class="sb-lotes-list" id="sb-lotes-E2" style="display:none">
+      <div class="sb-lotes-inner" id="sb-lotes-inner-E2"></div>
+      <button class="sb-add-lote-btn" onclick="openLoteMo('E2')">+ Agregar lote</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="module active" id="mod-dashboard">
+
+  <!-- HEADER -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">Proyecto activo</div>
+      <div style="font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-1.5px;color:var(--text);line-height:1">RIVIERI</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:5px;font-family:var(--mono)">Cabo San Lucas, B.C.S. · Residencial</div>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="exportarDatos()">⬇ Backup</button>
+      <button class="btn btn-ghost btn-sm" onclick="importarDatos()">⬆ Restaurar</button>
+      <button class="btn btn-ghost btn-sm" onclick="limpiarDatos()" style="color:var(--danger)">🗑 Limpiar</button>
+    </div>
+  </div>
+
+  <!-- BANNER SETUP -->
+  <div id="setup-banner" style="display:none;background:linear-gradient(135deg,rgba(91,155,255,.07),rgba(38,228,168,.04));border:1px solid rgba(91,155,255,.2);border-radius:10px;padding:16px 20px;margin-bottom:18px">
+    <div style="font-family:var(--display);font-size:11px;font-weight:700;color:var(--text);margin-bottom:10px">Configura el proyecto</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:10px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--accent);font-weight:700;margin-bottom:3px">① LOTES</div>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:6px" onclick="goSubModule('vivienda','presupuesto')">Ir a Vivienda →</button>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:10px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--accent2);font-weight:700;margin-bottom:3px">② EGRESOS</div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px" onclick="goModule('compras')">Ir a Egresos →</button>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:10px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--accent3);font-weight:700;margin-bottom:3px">③ URBANIZACIÓN</div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px" onclick="goSubModule('urbanizacion','presupuesto')">Ir a Urbanización →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs GLOBALES — 5 columnas -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px">
+    <div class="kpi">
+      <div class="kpi-label">Presupuesto Total</div>
+      <div class="kpi-value" id="dk1" style="color:var(--text)">—</div>
+      <div class="kpi-sub" id="dk1s">E0 · E1 · E2</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Contratado</div>
+      <div class="kpi-value td-blue" id="dk-contratado">—</div>
+      <div class="kpi-sub" id="dk-contratado-s">contratos activos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Ejecutado</div>
+      <div class="kpi-value td-amber" id="dk2">—</div>
+      <div class="kpi-sub" id="dk2s">estimaciones + OC</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Pagado</div>
+      <div class="kpi-value td-green" id="dk-pagado">—</div>
+      <div class="kpi-sub">OC pagadas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Saldo por Ejercer</div>
+      <div class="kpi-value" id="dk4" style="color:var(--accent)">—</div>
+      <div class="kpi-bar-wrap" style="margin-top:6px">
+        <div class="kpi-bar" id="dk3bar" style="width:0%;background:var(--accent)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ETAPAS — 3 columnas -->
+  <div class="stitle" style="margin-bottom:12px">Etapas del proyecto</div>
+  <div id="dash-etapas-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px">
+
+    <!-- ETAPA 0 -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <!-- Header -->
+      <div style="padding:12px 14px 10px;background:linear-gradient(135deg,rgba(249,167,30,.1),rgba(249,167,30,.03));border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(249,167,30,.15);color:var(--accent3)">Etapa 0</span>
+          <span class="sbadge eb-au" id="e0-status">En progreso</span>
+        </div>
+        <div style="font-family:var(--display);font-size:12px;font-weight:700;color:var(--text)">Infraestructura Común</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Urbanización · Sin vivienda</div>
+      </div>
+      <!-- Sección Urbanización -->
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+        <div style="font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent3);font-family:var(--display);margin-bottom:8px">Urbanización</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--text3)">Presupuestado</span>
+          <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--text)" id="e0-pres">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--text3)">Ejecutado</span>
+          <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent3)" id="e0-ejec">—</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <div style="flex:1;height:3px;background:var(--bg3);border-radius:2px">
+            <div id="e0-bar" style="height:3px;border-radius:2px;width:0%;background:var(--accent3)"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--accent3);min-width:28px;text-align:right" id="e0-pct">0%</span>
+        </div>
+        <div style="font-size:9px;color:var(--text3)" id="e0-cuentas">— conceptos</div>
+      </div>
+      <!-- Sin Vivienda / Egresos -->
+      <div style="padding:10px 14px;background:rgba(0,0,0,.1)">
+        <div style="font-size:9px;color:var(--text3);margin-bottom:8px;font-family:var(--mono)">Sin vivienda en esta etapa</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start" onclick="goSubModule('urbanizacion','presupuesto')">Ver Urbanización E0 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 1 -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <!-- Header -->
+      <div style="padding:12px 14px 10px;background:linear-gradient(135deg,rgba(38,228,168,.1),rgba(38,228,168,.03));border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(38,228,168,.15);color:var(--accent2)">Etapa 1</span>
+          <span class="sbadge sbadge-c" id="e1-status">Terminada</span>
+        </div>
+        <div style="font-family:var(--display);font-size:12px;font-weight:700;color:var(--text)">Vivienda + Urbanización</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px" id="e1-lotes-sub">— lotes · POSITANO + SORRENTO</div>
+      </div>
+      <!-- Vivienda E1 -->
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+        <div style="font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent2);font-family:var(--display);margin-bottom:8px">Vivienda</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--text3)">Lotes</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text)" id="e1-nlotes">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--text3)">Ejecutado</span>
+          <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent2)" id="e1-viv">—</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+          <div style="flex:1;height:3px;background:var(--bg3);border-radius:2px">
+            <div id="e1-bar" style="height:3px;border-radius:2px;width:0%;background:var(--accent2)"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--accent2);min-width:28px;text-align:right" id="e1-pct">—</span>
+        </div>
+      </div>
+      <!-- Urbanización E1 -->
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+        <div style="font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent3);font-family:var(--display);margin-bottom:8px">Urbanización</div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-size:9px;color:var(--text3)">Ejecutado</span>
+          <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent3)" id="e1-urb">—</span>
+        </div>
+      </div>
+      <!-- Accesos E1 -->
+      <div style="padding:10px 14px;background:rgba(0,0,0,.1)">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start" onclick="goEtapaViv('E1')">Ver Vivienda E1 →</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start" onclick="goEtapaUrb('E1')">Ver Urbanización E1 →</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start;color:var(--accent3)" onclick="goEtapaViv('E1');setTimeout(goPresReporte,200)">📋 Reporte de lotes E1</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 2 -->
+    <div style="background:var(--card);border:1px solid var(--border2);border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(91,155,255,.1),0 4px 16px rgba(0,0,0,.2)">
+      <!-- Header -->
+      <div style="padding:12px 14px 10px;background:linear-gradient(135deg,rgba(91,155,255,.12),rgba(91,155,255,.03));border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(91,155,255,.15);color:var(--accent)">Etapa 2</span>
+          <span class="sbadge eb-a" id="e2-status">Activa</span>
+          <span style="font-size:8px;font-family:var(--display);font-weight:700;color:var(--accent);margin-left:auto">● EN CURSO</span>
+        </div>
+        <div style="font-family:var(--display);font-size:12px;font-weight:700;color:var(--text)">Vivienda + Urbanización</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px" id="e2-lotes-sub">— lotes activos · POSITANO + RAVELLO</div>
+      </div>
+      <!-- Vivienda E2 -->
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+        <div style="font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);font-family:var(--display);margin-bottom:8px">Vivienda</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--text3)">Contratado</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--accent)" id="e2-contratado">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--text3)">Ejecutado</span>
+          <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent2)" id="e2-viv">—</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+          <div style="flex:1;height:3px;background:var(--bg3);border-radius:2px">
+            <div id="e2-bar" style="height:3px;border-radius:2px;width:0%;background:var(--accent)"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--accent);min-width:28px;text-align:right" id="e2-pct">0%</span>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-size:9px;color:var(--text3)">Estimaciones</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--text3)" id="e2-ests">—</span>
+        </div>
+      </div>
+      <!-- Urbanización E2 -->
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border)">
+        <div style="font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent3);font-family:var(--display);margin-bottom:8px">Urbanización</div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-size:9px;color:var(--text3)">Ejecutado</span>
+          <span style="font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent3)" id="e2-urb">—</span>
+        </div>
+      </div>
+      <!-- Accesos E2 -->
+      <div style="padding:10px 14px;background:rgba(0,0,0,.1)">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn btn-primary btn-sm" style="font-size:9px;justify-content:flex-start" onclick="goEtapaViv('E2')">Ver Vivienda E2 →</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start" onclick="goEtapaUrb('E2')">Ver Urbanización E2 →</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start" onclick="goModule('compras')">Ver Compras →</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;justify-content:flex-start;color:var(--accent3)" onclick="goEtapaViv('E2');setTimeout(goPresReporte,250)">📋 Reporte de lotes E2</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sub-vista detalle de etapa (heredada, oculta en la nueva vista) -->
+  <div id="gen-etapa-det" style="display:none">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <button class="btn btn-ghost btn-sm" onclick="goGenMain()">← Vista general</button>
+      <span style="font-size:10px;color:var(--text3)" id="gen-det-crumb"></span>
+    </div>
+    <div id="gen-det-content"></div>
+  </div>
+
+</div>
+
+
+<div class="module" id="mod-vivienda">
+  <div id="viv-module-tabs" style="display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:3px;width:fit-content;margin-bottom:14px">
+    <button class="vtab active" id="vt-viv-presupuesto" onclick="goSubModule('vivienda','presupuesto')">📊 Presupuesto</button>
+    <button class="vtab" id="vt-viv-programacion" onclick="goSubModule('vivienda','programacion')">📅 Programación</button>
+    <button class="vtab" id="vt-viv-estimaciones" onclick="goSubModule('vivienda','estimaciones')">📋 Estimaciones</button>
+  </div>
+
+  <!-- ══ PRESUPUESTO ══ -->
+  <div id="viv-sub-presupuesto" class="submodule active">
+
+    <!-- VISTA: LISTA DE LOTES -->
+    <div class="subview active" id="pres-lista">
+      <div class="ph">
+        <div>
+          <div class="ph-crumb" id="pres-crumb">RIVIERI · Vivienda · Presupuesto</div>
+          <div class="ph-title">Presupuesto — Vivienda</div>
+          <div class="ph-sub" id="pres-sub">Etapas activas</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" onclick="openPresUpload()">⬆ Catálogo CSV</button>
+          <button class="btn btn-ghost btn-sm" onclick="goPresReporte()">📋 Reporte</button>
+          <button class="btn btn-ghost btn-sm" onclick="openEtapasMo()">⚙ Etapas</button>
+          <button class="btn btn-primary btn-sm" onclick="openNuevoLoteMo()">+ Agregar Lote</button>
+        </div>
+      </div>
+      <!-- KPIs globales -->
+      <div class="kpi-row kpi-r4">
+        <div class="kpi"><div class="kpi-label">Presupuesto total</div><div class="kpi-value" id="pk-cont" style="color:var(--text)">—</div><div class="kpi-sub" id="pk-cont-s">—</div></div>
+        <div class="kpi"><div class="kpi-label">Ejecutado</div><div class="kpi-value td-green" id="pk-ejec">—</div><div class="kpi-sub" id="pk-ejec-s">—</div></div>
+        <div class="kpi"><div class="kpi-label">% Avance</div><div class="kpi-value td-amber" id="pk-av">0%</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="pk-av-bar" style="width:0%;background:var(--accent3)"></div></div></div>
+        <div class="kpi"><div class="kpi-label">Saldo por pagar</div><div class="kpi-value td-blue" id="pk-saldo">—</div><div class="kpi-sub">pendiente</div></div>
+      </div>
+      <!-- TABLA AGRUPADA POR ETAPA -->
+      <div id="pres-etapas-container"></div>
+    </div>
+
+    <!-- VISTA: DESGLOSE DE UN LOTE -->
+    <div class="subview" id="pres-lote-det">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <button class="btn btn-ghost btn-sm" onclick="goPresLista()">← Presupuesto</button>
+        <span style="font-size:10px;color:var(--text3)" id="pres-det-crumb"></span>
+        <!-- Agrupación -->
+        <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+          <span style="font-size:10px;color:var(--text3)">Agrupar por</span>
+          <div style="display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:2px">
+            <button class="vtab active" id="pd-grp-paquete"  onclick="setPdGroupBy('paquete')">Paquete</button>
+            <button class="vtab"        id="pd-grp-contratista" onclick="setPdGroupBy('contratista')">Contratista</button>
+          </div>
+        </div>
+      </div>
+      <!-- HEADER LOTE -->
+      <div class="det-header" style="margin-bottom:14px">
+        <div class="dh-row">
+          <div>
+            <div class="dh-num" id="pd-etapa"></div>
+            <div class="dh-title" id="pd-lote"></div>
+            <div class="dh-sub" id="pd-proto"></div>
+          </div>
+          <div id="pd-badge"></div>
+        </div>
+        <div class="dh-meta" id="pd-meta"></div>
+        <div class="det-prog-row">
+          <span style="font-size:9px;color:var(--text3);white-space:nowrap">Avance total al día</span>
+          <div class="det-prog-track"><div class="det-prog-fill" id="pd-pfill" style="background:var(--accent2);width:0%"></div></div>
+          <span class="det-prog-pct" id="pd-ppct">0%</span>
+          <span style="font-size:10px;color:var(--accent2);margin-left:8px;font-family:var(--mono)" id="pd-monto-ejec"></span>
+        </div>
+      </div>
+
+      <!-- DESGLOSE POR PLANTA -->
+      <div id="pd-planta-desglose" data-desglose-planta></div>
+
+      <!-- DESGLOSE AGRUPADO -->
+      <div id="pd-desglose"></div>
+
+    </div>
+
+    <!-- VISTA: REPORTE DE LOTES -->
+    <div class="subview" id="pres-reporte">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="goPresLista()">← Presupuesto</button>
+        <span style="font-family:var(--display);font-size:13px;font-weight:700;color:var(--text)">Reporte de Lotes</span>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+          <select class="fsel" id="rpt-etapa" onchange="renderReporte()" style="font-size:10px;padding:4px 8px">
+            <option value="">Todas las etapas</option>
+            <option value="E1">Etapa 1</option>
+            <option value="E2">Etapa 2</option>
+          </select>
+          <select class="fsel" id="rpt-proto" onchange="renderReporte()" style="font-size:10px;padding:4px 8px">
+            <option value="">Todos los prototipos</option>
+            <option value="POSITANO">POSITANO</option>
+            <option value="POSITANO A">POSITANO A</option>
+            <option value="POSITANO B">POSITANO B</option>
+            <option value="SORRENTO">SORRENTO</option>
+            <option value="RAVELLO">RAVELLO</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="exportReporteXLSX()">⬇ Excel</button>
+        </div>
+      </div>
+      <!-- KPIs reporte -->
+      <div class="kpi-row kpi-r4" style="margin-bottom:14px">
+        <div class="kpi"><div class="kpi-label">Lotes</div><div class="kpi-value" id="rpt-k-lotes" style="color:var(--text)">—</div><div class="kpi-sub" id="rpt-k-lotes-s">en vista</div></div>
+        <div class="kpi"><div class="kpi-label">Presupuestado</div><div class="kpi-value" id="rpt-k-pres" style="color:var(--text)">—</div><div class="kpi-sub">total catálogos</div></div>
+        <div class="kpi"><div class="kpi-label">Pagado</div><div class="kpi-value td-green" id="rpt-k-pag">—</div><div class="kpi-sub" id="rpt-k-pag-s">egresos pagados</div></div>
+        <div class="kpi"><div class="kpi-label">Por ejercer</div><div class="kpi-value td-blue" id="rpt-k-sal">—</div><div class="kpi-sub">saldo disponible</div></div>
+      </div>
+      <!-- Tabla reporte -->
+      <div id="rpt-tabla-wrap" style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:10px" id="rpt-tabla">
+          <thead>
+            <tr style="background:var(--bg3);border-bottom:1px solid var(--border)">
+              <th style="padding:7px 10px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Lote</th>
+              <th style="padding:7px 10px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Etapa</th>
+              <th style="padding:7px 10px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Prototipo</th>
+              <th style="padding:7px 10px;text-align:right;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Presupuesto</th>
+              <th style="padding:7px 10px;text-align:right;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Ordenado</th>
+              <th style="padding:7px 10px;text-align:right;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Pagado</th>
+              <th style="padding:7px 10px;text-align:right;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Total ejercido</th>
+              <th style="padding:7px 10px;text-align:right;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">Saldo</th>
+              <th style="padding:7px 10px;min-width:110px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display)">% Avance</th>
+              <th style="padding:7px 10px;width:28px"></th>
+            </tr>
+          </thead>
+          <tbody id="rpt-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    </div><!-- /viv-sub-presupuesto -->
+
+  <!-- ══ PROGRAMACIÓN ══ -->
+  <div id="viv-sub-programacion" class="submodule" style="display:none">
+
+    <!-- VISTA: SELECCIÓN DE ETAPA/LOTE -->
+    <div class="subview active" id="prog-lista">
+      <div class="ph">
+        <div>
+          <div class="ph-crumb">RIVIERI · Vivienda · Programación</div>
+          <div class="ph-title">Programación de obra</div>
+          <div class="ph-sub">Programa por paquete y semana · selecciona un lote para editar</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" id="prog-view-toggle" onclick="toggleProgView()">Vista Gantt</button>
+        </div>
+      </div>
+      <!-- KPIs -->
+      <div class="kpi-row kpi-r4" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi"><div class="kpi-label">Lotes programados</div><div class="kpi-value td-blue" id="prog-k1">0</div><div class="kpi-sub" id="prog-k1s">de 0 lotes</div></div>
+        <div class="kpi"><div class="kpi-label">Avance programado hoy</div><div class="kpi-value" id="prog-k2" style="color:var(--accent)">—</div><div class="kpi-sub">promedio etapa</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="prog-k2bar" style="width:0%;background:var(--accent)"></div></div></div>
+        <div class="kpi"><div class="kpi-label">Avance físico real</div><div class="kpi-value td-amber" id="prog-k3">—</div><div class="kpi-sub" id="prog-k3s">promedio etapa</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="prog-k3bar" style="width:0%;background:var(--accent3)"></div></div></div>
+        <div class="kpi"><div class="kpi-label">Duración estimada</div><div class="kpi-value td-amber" id="prog-k4">—</div><div class="kpi-sub">semanas totales</div></div>
+      </div>
+      <!-- SELECTOR ETAPA -->
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap" id="prog-etapa-btns">
+        <button class="btn btn-ghost btn-sm etapa-filter-btn active" data-etapa="E2" onclick="filterProgEtapa(this,'E2')">Etapa 2</button>
+        <button class="btn btn-ghost btn-sm etapa-filter-btn" data-etapa="E1" onclick="filterProgEtapa(this,'E1')">Etapa 1</button>
+      </div>
+      <!-- TABLA DE LOTES CON ESTADO DE PROGRAMACIÓN -->
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>Lote</th>
+            <th>Prototipo</th>
+            <th>Inicio</th>
+            <th class="td-r">Semanas<br><span style="font-size:8px;font-weight:400">transcurridas</span></th>
+            <th class="td-r">Semanas<br><span style="font-size:8px;font-weight:400">totales</span></th>
+            <th style="min-width:110px;background:rgba(79,143,255,.06)">Avance<br><span style="font-size:8px;font-weight:400;color:var(--accent)">programado</span></th>
+            <th style="min-width:110px;background:rgba(245,158,42,.06)">Avance<br><span style="font-size:8px;font-weight:400;color:var(--accent3)">físico real</span></th>
+            <th style="min-width:70px">Desviación</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="prog-lotes-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VISTA: DETALLE DE PROGRAMACIÓN DE UN LOTE -->
+    <div class="subview" id="prog-lote-det">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <button class="btn btn-ghost btn-sm" onclick="goProgLista()">← Programación</button>
+        <span style="font-size:10px;color:var(--text3)" id="prog-det-crumb"></span>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="exportarPlantillaPrograma(progLoteActivo)" title="Descarga plantilla CSV para llenar en Excel">⬇ Plantilla CSV</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--accent2);border-color:rgba(45,212,160,.3)" onclick="abrirCargaPrograma(progLoteActivo)">⬆ Cargar programa</button>
+          <span style="font-size:10px;color:var(--text3)">Fecha inicio proyecto</span>
+          <input type="date" class="fi" id="prog-fecha-inicio" style="width:140px;padding:4px 8px;font-size:11px" oninput="onProgFechaChange()"/>
+          <button class="btn btn-primary btn-sm" onclick="savePrograma()">Guardar</button>
+        </div>
+      </div>
+      <!-- Input oculto para carga de archivo de programa -->
+      <input type="file" id="prog-upload-input" accept=".csv,.xlsx,.xls" style="display:none"
+        onchange="procesarArchivoPrograma(this)"/>
+      <!-- HEADER LOTE -->
+      <div class="det-header" style="margin-bottom:14px">
+        <div class="dh-row">
+          <div>
+            <div class="dh-title" id="prog-det-lote"></div>
+            <div class="dh-sub" id="prog-det-proto"></div>
+          </div>
+          <div id="prog-det-badge"></div>
+        </div>
+        <div class="dh-meta" id="prog-det-meta"></div>
+      </div>
+      <!-- TABLA DE PAQUETES CON FECHAS -->
+      <div class="stitle">Programa por paquete</div>
+      <div class="tw" style="margin-bottom:16px">
+        <table>
+          <thead><tr>
+            <th colspan="2">Paquete / Concepto</th>
+            <th class="td-r">Presupuesto</th>
+            <th>Fecha inicio</th>
+            <th>Fecha fin</th>
+            <th class="td-r">Semanas</th>
+            <th>Sem. #</th>
+            <th style="min-width:60px;background:rgba(245,158,42,.1);color:var(--accent3)">Avance<br><span style="font-size:8px;font-weight:400">físico %</span></th>
+            <th style="min-width:80px;background:rgba(45,212,160,.07);color:var(--accent2)">Cant. física<br><span style="font-size:8px;font-weight:400">disponible</span></th>
+          </tr></thead>
+          <tbody id="prog-pq-tbody"></tbody>
+        </table>
+        <div class="tf">
+          <div><div class="tf-label" id="prog-tf-lbl">Total lote</div></div>
+          <div class="tf-multi">
+            <div class="tf-col"><div class="tf-col-lbl">Inicio</div><div class="tf-col-val" id="prog-tf-ini" style="color:var(--text)">—</div></div>
+            <div class="tf-col"><div class="tf-col-lbl">Fin</div><div class="tf-col-val" id="prog-tf-fin" style="color:var(--text)">—</div></div>
+            <div class="tf-col"><div class="tf-col-lbl">Duración</div><div class="tf-col-val td-amber" id="prog-tf-dur">—</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- GANTT POR SEMANAS -->
+      <div class="stitle">Vista Gantt — semanas <span class="stitle-badge eb-p" id="prog-gantt-badge"></span></div>
+      <div id="prog-gantt-wrap" style="overflow-x:auto">
+        <div id="prog-gantt"></div>
+      </div>
+    </div>
+
+  </div><!-- /viv-sub-programacion -->
+
+  <!-- ══ ESTIMACIONES ══ -->
+  <div id="viv-sub-estimaciones" class="submodule" style="display:none">
+
+    <!-- VISTA: CONTRATOS + ESTIMACIONES -->
+    <div class="subview active" id="est-main">
+      <div class="ph">
+        <div>
+          <div class="ph-crumb">RIVIERI · Vivienda · Estimaciones</div>
+          <div class="ph-title">Estimaciones — Vivienda</div>
+          <div class="ph-sub">Contratos activos por lote · Etapa 2</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" onclick="openImportEstimacionesMo()">⬆ Importar historial</button>
+          <button class="btn btn-ghost btn-sm" onclick="openContratoMo()">+ Contrato</button>
+          <button class="btn btn-primary btn-sm" onclick="openEstimacionMo()">+ Estimación</button>
+        </div>
+      </div>
+      <div class="kpi-row kpi-r4">
+        <div class="kpi"><div class="kpi-label">Contratos</div><div class="kpi-value td-blue" id="ek-contratos">0</div><div class="kpi-sub">registrados</div></div>
+        <div class="kpi"><div class="kpi-label">Estimaciones</div><div class="kpi-value" id="ek-ests">0</div><div class="kpi-sub">emitidas</div></div>
+        <div class="kpi"><div class="kpi-label">Monto cobrado</div><div class="kpi-value td-green" id="ek-cobrado">$0</div><div class="kpi-sub">acumulado</div></div>
+        <div class="kpi"><div class="kpi-label">Avance global</div><div class="kpi-value td-amber" id="ek-avance">0%</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="ek-av-bar" style="width:0%;background:var(--accent3)"></div></div></div>
+      </div>
+
+      <!-- CONTRATOS -->
+      <div class="stitle">Contratos registrados <button class="btn btn-ghost btn-sm" style="margin-left:8px;font-size:10px;font-family:var(--display)" onclick="openContratoMo()">+ Nuevo contrato</button></div>
+      <div id="contratos-detalle-container" style="margin-bottom:16px"></div>
+      <div id="contratos-empty" class="empty" style="padding:24px;display:none">
+        <div class="empty-icon">📄</div>
+        <div class="empty-title">Sin contratos registrados</div>
+        <div class="empty-sub">Da de alta un contrato para poder crear estimaciones</div>
+        <button class="btn btn-primary btn-sm" onclick="openContratoMo()">+ Nuevo contrato</button>
+      </div>
+    </div>
+
+    <!-- VISTA: DETALLE ESTIMACIÓN -->
+    <div class="subview" id="viv-est-det">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px">
+        <button class="btn btn-ghost btn-sm" onclick="goEstMain()">← Estimaciones</button>
+        <span style="font-size:10px;color:var(--text3)" id="det-crumb"></span>
+        <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
+          <div id="det-actions-extra" style="display:flex;gap:5px"></div>
+          <button class="btn btn-success btn-sm" onclick="exportarCaratulaEst(activeEstId)" title="Descargar carátula en Excel">📄 Carátula</button>
+          <button class="btn btn-success btn-sm" onclick="exportarDesgloseEst(activeEstId)" title="Descargar desglose en Excel">📊 Desglose</button>
+          <button class="btn btn-sm btn-ghost" id="det-btn-est" onclick="toggleEstado()">Cerrar estimación</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteEst()" title="Eliminar esta estimación">🗑️ Eliminar</button>
+        </div>
+      </div>
+      <div class="det-header">
+        <div class="dh-row">
+          <div><div class="dh-num" id="det-num"></div><div class="dh-title" id="det-title"></div><div class="dh-sub" id="det-sub"></div></div>
+          <div id="det-badge"></div>
+        </div>
+        <div class="dh-meta" id="det-meta"></div>
+
+      </div>
+      <!-- TOTALES Y BOTÓN GUARDAR -->
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:14px">
+        <div style="flex:1">
+          <div style="font-size:9px;color:var(--text3);font-family:var(--display);text-transform:uppercase;letter-spacing:.8px">Monto del período</div>
+          <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent2)" id="det-tf-total">$0.00</div>
+          <div style="font-size:9px;color:var(--text3)" id="det-tf-sub"></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">Avance acumulado</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="width:80px;height:5px;background:var(--bg3);border-radius:3px"><div id="det-pfill" style="height:5px;border-radius:3px;width:0%;background:var(--accent2);transition:width .3s"></div></div>
+            <span id="det-ppct" style="font-family:var(--mono);font-size:11px;color:var(--accent2);min-width:36px">0%</span>
+          </div>
+          <div style="font-size:9px;color:var(--text3);margin-top:2px" id="det-monto-cobrar"></div>
+        </div>
+        <button class="btn btn-primary" id="det-save-btn" style="padding:8px 22px;font-size:12px;min-width:110px" onclick="guardarEstimacion()">💾 Guardar</button>
+      </div>
+
+      <!-- CAPTURA DE CANTIDADES POR CONCEPTO -->
+      <div class="stitle" style="margin-bottom:6px">
+        Captura de cantidades por concepto
+        <span style="font-size:9px;font-weight:400;color:var(--text3)"> — ingresa la cantidad ejecutada en este período para cada concepto</span>
+        <button class="expbtn" onclick="detExpand(true)" style="margin-left:8px">▶</button>
+        <button class="expbtn" onclick="detExpand(false)">▼</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--text2);cursor:pointer;margin-left:10px">
+          <input type="checkbox" id="det-pend" onchange="estRenderDet()" style="accent-color:var(--accent)"/>Solo pendientes
+        </label>
+        <div style="margin-left:auto;display:inline-flex;gap:6px;align-items:center">
+          <div class="si-wrap"><span class="si">⌕</span><input class="si-input" id="det-q" placeholder="Buscar…" oninput="estRenderDet()"/></div>
+          <select class="fsel" id="det-fp" onchange="estRenderDet()"><option value="">Todos los paquetes</option></select>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>Clave</th>
+            <th>Concepto</th>
+            <th>U.</th>
+            <th class="td-r">Cant.<br><span style="font-size:8px;font-weight:400;color:var(--text3)">contrato</span></th>
+            <th class="td-r">P.U.</th>
+            <th class="td-r">Acum.<br><span style="font-size:8px;font-weight:400;color:var(--text3)">anterior</span></th>
+            <th class="td-r" style="background:rgba(245,158,42,.08);color:var(--accent3)">Cant. período<br><span style="font-size:8px;font-weight:400">← captura aquí</span></th>
+            <th class="td-r">Acum.<br><span style="font-size:8px;font-weight:400;color:var(--text3)">total</span></th>
+            <th class="td-r">%</th>
+            <th class="td-r" style="background:rgba(45,212,160,.08);color:var(--accent2)">Monto<br><span style="font-size:8px;font-weight:400">período</span></th>
+          </tr></thead>
+          <tbody id="det-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /viv-sub-estimaciones -->
+</div>
+<div class="module" id="mod-urbanizacion">
+  <div id="urb-module-tabs" style="display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:3px;width:fit-content;margin-bottom:14px">
+    <button class="vtab active" id="vt-urb-presupuesto"  onclick="goSubModule('urbanizacion','presupuesto')">📊 Presupuesto</button>
+    <button class="vtab"        id="vt-urb-programacion" onclick="goSubModule('urbanizacion','programacion')">📅 Programación</button>
+    <button class="vtab"        id="vt-urb-estimaciones" onclick="goSubModule('urbanizacion','estimaciones')">📋 Estimaciones</button>
+  </div>
+
+  <!-- ══ PRESUPUESTO URB ══ -->
+  <div id="urb-sub-presupuesto" class="submodule active">
+    <!-- VISTA: LISTA -->
+    <div class="subview active" id="urb-pres-lista">
+      <div class="ph">
+        <div>
+          <div class="ph-crumb">RIVIERI · Urbanización · Presupuesto</div>
+          <div class="ph-title">Presupuesto — Urbanización</div>
+          <div class="ph-sub">Conceptos presupuestales con subcuenta, contrato, estimaciones y programa</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" onclick="exportarReporteAreasUrb()">📊 Reporte áreas</button>
+          <button class="btn btn-ghost btn-sm" onclick="openUrbPresUpload()">⬆ Cargar CSV</button>
+          <button class="btn btn-ghost btn-sm" onclick="descargarPlantillaUrbPres()">⬇ Plantilla</button>
+          <button class="btn btn-primary btn-sm" onclick="abrirModalPresUrb()">+ Agrupador</button>
+        </div>
+      </div>
+      <div class="kpi-row kpi-r4">
+        <div class="kpi"><div class="kpi-label">Presupuestado</div><div class="kpi-value" id="upk-cont" style="color:var(--text)">—</div><div class="kpi-sub" id="upk-cont-s">conceptos</div></div>
+        <div class="kpi"><div class="kpi-label">Estimado</div><div class="kpi-value td-amber" id="upk-ejec">$0.00</div><div class="kpi-sub" id="upk-ejec-s">acumulado</div></div>
+        <div class="kpi"><div class="kpi-label">% Avance</div><div class="kpi-value td-amber" id="upk-av">0%</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="upk-av-bar" style="width:0%;background:var(--accent3)"></div></div></div>
+        <div class="kpi"><div class="kpi-label">Saldo</div><div class="kpi-value td-blue" id="upk-saldo">—</div><div class="kpi-sub">disponible</div></div>
+      </div>
+      <!-- Tabla de conceptos presupuestales -->
+      <div id="urb-pres-container"></div>
+    </div>
+  </div>
+
+  <!-- ══ PROGRAMACIÓN URB ══ -->
+  <div id="urb-sub-programacion" class="submodule" style="display:none">
+    <!-- VISTA: LISTA DE ETAPAS -->
+    <div class="subview active" id="urb-prog-lista">
+      <div class="ph">
+        <div>
+          <div class="ph-crumb">RIVIERI · Urbanización · Programación</div>
+          <div class="ph-title">Programación — Urbanización</div>
+          <div class="ph-sub">Fechas y avance físico de los conceptos dados de alta en presupuesto</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" onclick="abrirCargaProgramaUrb()">⬆ Cargar programa</button>
+        </div>
+      </div>
+      <input type="file" id="urb-prog-upload-input" accept=".csv,.xlsx,.xls" style="display:none" onchange="procesarArchivoProgramaUrb(this)"/>
+      <div class="kpi-row kpi-r4">
+        <div class="kpi"><div class="kpi-label">Etapas programadas</div><div class="kpi-value td-blue" id="uprg-k1">0</div><div class="kpi-sub" id="uprg-k1s">de 2 activas</div></div>
+        <div class="kpi"><div class="kpi-label">Avance programado</div><div class="kpi-value td-amber" id="uprg-k2">—</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="uprg-k2bar" style="width:0%;background:var(--accent3)"></div></div></div>
+        <div class="kpi"><div class="kpi-label">Avance físico</div><div class="kpi-value td-amber" id="uprg-k3">—</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="uprg-k3bar" style="width:0%;background:var(--accent3)"></div></div></div>
+        <div class="kpi"><div class="kpi-label">Duración total</div><div class="kpi-value td-amber" id="uprg-k4">—</div><div class="kpi-sub">semanas</div></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>Etapa</th><th>Descripción</th><th>Inicio</th>
+            <th class="td-r">Semanas</th>
+            <th style="min-width:120px;background:rgba(79,143,255,.06)">Avance<br><span style="font-size:8px;font-weight:400;color:var(--accent)">programado</span></th>
+            <th style="min-width:120px;background:rgba(245,158,42,.06)">Avance<br><span style="font-size:8px;font-weight:400;color:var(--accent3)">físico real</span></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="urb-prog-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <!-- VISTA: DETALLE DE ETAPA -->
+    <div class="subview" id="urb-prog-det">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <button class="btn btn-ghost btn-sm" onclick="goUrbProgLista()">← Programación</button>
+        <span style="font-size:10px;color:var(--text3)" id="urb-prog-det-crumb"></span>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <span style="font-size:10px;color:var(--text3)">Fecha inicio</span>
+          <input type="date" class="fi" id="urb-prog-fi" style="width:140px;padding:4px 8px;font-size:11px" oninput="onUrbProgFiChange()"/>
+          <button class="btn btn-primary btn-sm" onclick="saveUrbPrograma()">Guardar</button>
+        </div>
+      </div>
+      <div class="tw" style="margin-bottom:16px">
+        <table>
+          <thead><tr>
+            <th>Concepto / Subcuenta</th><th>Presupuesto</th>
+            <th>Inicio</th><th>Fin</th>
+            <th class="td-r">Semanas</th>
+            <th style="min-width:80px;background:rgba(245,158,42,.1);color:var(--accent3)">Avance<br><span style="font-size:8px;font-weight:400">físico %</span></th>
+          </tr></thead>
+          <tbody id="urb-prog-det-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ESTIMACIONES URB ══ -->
+  <div id="urb-sub-estimaciones" class="submodule" style="display:none">
+    <!-- VISTA: LISTA -->
+    <div class="subview active" id="urb-est-main">
+      <div class="ph">
+        <div>
+          <div class="ph-crumb">RIVIERI · Urbanización · Estimaciones</div>
+          <div class="ph-title">Estimaciones — Urbanización</div>
+          <div class="ph-sub">Contratos y estimaciones por etapa — E2 en adelante activas</div>
+        </div>
+        <div class="btns">
+          <button class="btn btn-ghost btn-sm" onclick="exportarReporteAreasUrb()">📊 Reporte áreas</button>
+          <button class="btn btn-ghost btn-sm" onclick="openUrbContratoMo()">+ Contrato</button>
+          <button class="btn btn-primary btn-sm" onclick="openUrbEstimacionMo()">+ Estimación</button>
+        </div>
+      </div>
+      <div class="kpi-row kpi-r4">
+        <div class="kpi"><div class="kpi-label">Contratos</div><div class="kpi-value td-blue" id="uek-contratos">0</div><div class="kpi-sub">registrados</div></div>
+        <div class="kpi"><div class="kpi-label">Estimaciones</div><div class="kpi-value" id="uek-ests">0</div><div class="kpi-sub">emitidas</div></div>
+        <div class="kpi"><div class="kpi-label">Monto cobrado</div><div class="kpi-value td-green" id="uek-cobrado">$0.00</div><div class="kpi-sub">acumulado</div></div>
+        <div class="kpi"><div class="kpi-label">Avance global</div><div class="kpi-value td-amber" id="uek-avance">0%</div><div class="kpi-bar-track"><div class="kpi-bar-fill" id="uek-av-bar" style="width:0%;background:var(--accent3)"></div></div></div>
+      </div>
+
+      <!-- Filtro de etapa -->
+      <div style="display:flex;gap:4px;margin-bottom:12px;align-items:center">
+        <span style="font-size:9px;color:var(--text3);font-family:var(--display);letter-spacing:.5px;text-transform:uppercase;margin-right:4px">Etapa</span>
+        <button class="btn btn-ghost btn-sm uest-etapa-btn active" id="uest-btn-all" onclick="filtrarUrbEstEtapa('')">Todas</button>
+        <button class="btn btn-ghost btn-sm uest-etapa-btn" id="uest-btn-E0" onclick="filtrarUrbEstEtapa('E0')">E0</button>
+        <button class="btn btn-ghost btn-sm uest-etapa-btn" id="uest-btn-E1" onclick="filtrarUrbEstEtapa('E1')">E1 <span style="font-size:8px;color:var(--text3)">(hist.)</span></button>
+        <button class="btn btn-ghost btn-sm uest-etapa-btn" id="uest-btn-E2" onclick="filtrarUrbEstEtapa('E2')">E2</button>
+        <button class="btn btn-ghost btn-sm uest-etapa-btn" id="uest-btn-E3" onclick="filtrarUrbEstEtapa('E3')">E3</button>
+      </div>
+
+      <!-- Contratos URB -->
+      <div class="stitle">Contratos registrados
+        <button class="btn btn-ghost btn-sm" style="margin-left:8px;font-size:10px" onclick="openUrbContratoMo()">+ Nuevo</button>
+      </div>
+      <div id="urb-contratos-detalle-container" style="margin-bottom:16px"></div>
+      <div id="urb-contratos-empty" class="empty" style="padding:24px;display:none">
+        <div class="empty-icon">📄</div>
+        <div class="empty-title">Sin contratos de urbanización</div>
+        <div class="empty-sub">Registra un contrato para comenzar a crear estimaciones</div>
+        <button class="btn btn-primary btn-sm" onclick="openUrbContratoMo()">+ Nuevo contrato</button>
+      </div>
+      <!-- Estimaciones URB -->
+      <div class="stitle">Estimaciones emitidas
+        <button class="btn btn-ghost btn-sm" style="margin-left:8px;font-size:10px" onclick="openUrbEstimacionMo()">+ Nueva</button>
+      </div>
+      <div class="est-grid" id="urb-est-cards"></div>
+      <div id="urb-est-empty" class="empty" style="display:none;padding:24px">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Sin estimaciones de urbanización</div>
+        <div class="empty-sub">Registra primero un contrato</div>
+      </div>
+    </div>
+    <!-- VISTA: DETALLE ESTIMACIÓN -->
+    <div class="subview" id="urb-est-det">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px">
+        <button class="btn btn-ghost btn-sm" onclick="goUrbEstMain()">← Estimaciones</button>
+        <span style="font-size:10px;color:var(--text3)" id="urb-det-crumb"></span>
+        <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
+          <div id="urb-det-actions-extra" style="display:flex;gap:5px"></div>
+          <button class="btn btn-success btn-sm" onclick="exportarUrbEst(activeUrbEstId)" title="Descargar estimación en Excel">📄 Exportar</button>
+          <button class="btn btn-sm btn-ghost" id="urb-det-btn-est" onclick="toggleUrbEstado()">Cerrar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUrbEst()" title="Eliminar esta estimación">🗑️ Eliminar</button>
+        </div>
+      </div>
+      <div class="det-header">
+        <div class="dh-row">
+          <div><div class="dh-num" id="urb-det-num"></div><div class="dh-title" id="urb-det-title"></div><div class="dh-sub" id="urb-det-sub"></div></div>
+          <div id="urb-det-badge"></div>
+        </div>
+        <div class="dh-meta" id="urb-det-meta"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:14px">
+        <div style="flex:1">
+          <div style="font-size:9px;color:var(--text3);font-family:var(--display);text-transform:uppercase;letter-spacing:.8px">Monto del período</div>
+          <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent3)" id="urb-det-total">$0.00</div>
+        </div>
+        <button class="btn btn-primary" id="urb-det-save-btn" style="padding:8px 22px;font-size:12px" onclick="guardarUrbEstimacion()">💾 Guardar</button>
+      </div>
+      <!-- Captura por concepto -->
+      <div class="stitle" style="margin-bottom:6px">Captura de cantidades por concepto</div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Clave</th><th>Concepto</th>
+          <th class="td-r">Cant. total</th><th class="td-r">Unidad</th><th class="td-r">P.U.</th>
+          <th class="td-r">Presupuesto</th>
+          <th class="td-r">Anterior</th>
+          <th class="td-r" style="background:rgba(245,158,42,.08);color:var(--accent3)">Este período ← captura</th>
+          <th class="td-r">Acumulado</th><th class="td-r">%</th>
+        </tr></thead>
+        <tbody id="urb-det-tbody"></tbody>
+      </table></div>
+    </div>
+  </div><!-- /urb-sub-estimaciones -->
+</div><!-- /mod-urbanizacion -->
+
+<!-- COMPRAS -->
+<div class="module" id="mod-compras">
+  <div class="ph">
+    <div>
+      <div class="ph-crumb">RIVIERI · Compras</div>
+      <div class="ph-title">Compras — Órdenes de Compra y Presupuestos</div>
+      <div class="ph-sub">Presupuesto Overhead del Proyecto</div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-ghost btn-sm" onclick="goModule('dashboard')">← Inicio</button>
+    </div>
+  </div>
+
+  <!-- KPIs EGRESOS -->
+  <div class="kpi-row kpi-r4">
+    <div class="kpi"><div class="kpi-label">Presupuesto</div><div class="kpi-value td-blue" id="egr-presupuesto">—</div><div class="kpi-sub">inicial</div></div>
+    <div class="kpi"><div class="kpi-label">Gastos</div><div class="kpi-value td-red" id="egr-gastos">—</div><div class="kpi-sub">ejecutados</div></div>
+    <div class="kpi"><div class="kpi-label">Disponible</div><div class="kpi-value td-green" id="egr-disponible">—</div><div class="kpi-sub">overhead</div></div>
+    <div class="kpi"><div class="kpi-label">OC</div><div class="kpi-value" id="egr-ocs">—</div><div class="kpi-sub">registradas</div></div>
+  </div>
+
+  <!-- PESTAÑAS EGRESOS -->
+  <div style="display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:2px;margin-bottom:12px">
+    <button class="vtab active" onclick="switchEgresoTab('presupuestos')">📊 Presupuestos</button>
+    <button class="vtab" onclick="switchEgresoTab('oc')">📦 Órdenes de Compra</button>
+    <button class="vtab" onclick="switchEgresoTab('consolidado')">📈 Consolidado</button>
+  </div>
+
+  <!-- TAB: PRESUPUESTOS -->
+  <div id="egr-tab-presupuestos" style="display:block">
+    <div style="margin-bottom:12px">
+      <button class="btn btn-primary btn-sm" onclick="openPresupuestosUpload()">⬆️ Cargar Presupuestos (CSV)</button>
+      <button class="btn btn-ghost btn-sm" onclick="descargarPlantillaPresupuestos()">📋 Descargar plantilla</button>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th>Clave</th><th>Concepto</th><th>Partida</th><th>Subpartida</th>
+          <th>Cuenta</th><th>ClveCta</th><th class="td-r">Importe</th><th></th>
+        </tr></thead>
+        <tbody id="egr-presupuestos-tbody"></tbody>
+      </table>
+      <div class="tf">
+        <div><div class="tf-label">Total Presupuesto</div></div>
+        <div><div class="tf-total" id="egr-pres-total">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ÓRDENES DE COMPRA -->
+  <div id="egr-tab-oc" style="display:none">
+    <div style="margin-bottom:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-primary btn-sm" onclick="openOCMo()">+ Nueva OC</button>
+      <button class="btn btn-ghost btn-sm" onclick="openOCUpload()">⬆ Importar CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="descargarPlantillaOC()">⬇ Plantilla</button>
+      <select class="fsel" id="egr-oc-estatus-filter" onchange="renderOC()" style="font-size:10px;padding:4px 8px">
+        <option value="">Todos los estatus</option>
+        <option value="borrador">Borrador</option>
+        <option value="revisada">Revisada</option>
+        <option value="autorizada">Autorizada</option>
+        <option value="pagada">Pagada</option>
+      </select>
+      <select class="fsel" id="egr-oc-partida-filter" onchange="renderOC()" style="font-size:10px;padding:4px 8px">
+        <option value="">Todas las partidas</option>
+        <option value="Predio">Predio</option>
+        <option value="Soft Cost">Soft Cost</option>
+        <option value="Hard Cost">Hard Cost</option>
+        <option value="Costo de Venta">Costo de Venta</option>
+      </select>
+      <select class="fsel" id="egr-oc-lote-filter" onchange="renderOC()" style="font-size:10px;padding:4px 8px">
+        <option value="">Todos los lotes</option>
+      </select>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th style="width:28px"></th>
+          <th>OC</th><th>Fecha</th><th>Proveedor</th><th>Descripción</th>
+          <th>Conceptos</th><th class="td-r">Subtotal</th><th class="td-r">Total c/IVA</th>
+          <th>Estatus</th><th></th>
+        </tr></thead>
+        <tbody id="egr-oc-tbody"></tbody>
+      </table>
+      <div class="tf" style="display:flex;gap:18px;justify-content:flex-end;padding:9px 14px">
+        <div><div class="tf-col-lbl">Subtotal</div><div class="tf-col-val" id="egr-oc-subtotal">—</div></div>
+        <div><div class="tf-col-lbl">IVA</div><div class="tf-col-val" id="egr-oc-iva-total">—</div></div>
+        <div><div class="tf-col-lbl" style="color:var(--accent2)">Total</div><div class="tf-col-val td-green" id="egr-oc-total">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: CONSOLIDADO -->
+  <div id="egr-tab-consolidado" style="display:none">
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th>Partida</th><th class="td-r">Presupuesto</th><th class="td-r">Egresos</th><th class="td-r">Disponible</th><th>% Ejecución</th>
+        </tr></thead>
+        <tbody id="egr-cons-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MÓDULO: EGRESOS — Concentrado histórico de pagos -->
+<div class="module" id="mod-egresos">
+  <div class="ph">
+    <div>
+      <div class="ph-crumb">RIVIERI · Egresos</div>
+      <div class="ph-title">Egresos — Concentrado de Pagos</div>
+      <div class="ph-sub">Estimaciones y órdenes de compra autorizadas / pagadas</div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-ghost btn-sm" onclick="exportarEgresosXLSX()">📊 Exportar Excel</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px">
+    <div class="kpi"><div class="kpi-label">Est. autorizadas</div><div class="kpi-value td-amber" id="egr-kpi-est-aut">—</div><div class="kpi-sub" id="egr-kpi-est-aut-s">por pagar</div></div>
+    <div class="kpi"><div class="kpi-label">Est. pagadas</div><div class="kpi-value td-green" id="egr-kpi-est-pag">—</div><div class="kpi-sub" id="egr-kpi-est-pag-s">pagadas</div></div>
+    <div class="kpi"><div class="kpi-label">OC autorizadas</div><div class="kpi-value td-amber" id="egr-kpi-oc-aut">—</div><div class="kpi-sub" id="egr-kpi-oc-aut-s">por pagar</div></div>
+    <div class="kpi"><div class="kpi-label">OC pagadas</div><div class="kpi-value td-green" id="egr-kpi-oc-pag">—</div><div class="kpi-sub" id="egr-kpi-oc-pag-s">pagadas</div></div>
+    <div class="kpi"><div class="kpi-label">Total acumulado</div><div class="kpi-value" id="egr-kpi-total" style="color:var(--accent2)">—</div><div class="kpi-sub">autorizadas + pagadas</div></div>
+  </div>
+
+  <!-- Filtros -->
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+    <div style="display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:2px">
+      <button class="vtab active" id="egr-tab-todos" onclick="switchEgrTab('todos')">Todos</button>
+      <button class="vtab" id="egr-tab-est" onclick="switchEgrTab('est')">Estimaciones</button>
+      <button class="vtab" id="egr-tab-oc" onclick="switchEgrTab('oc')">OC</button>
+    </div>
+    <select class="fsel" id="egr-status-filter" onchange="renderModuloEgresos()" style="font-size:10px;padding:4px 8px">
+      <option value="">Todos los estatus</option>
+      <option value="autorizada">Autorizada</option>
+      <option value="pagada">Pagada</option>
+    </select>
+    <div style="margin-left:auto;font-size:9px;color:var(--text3);font-family:var(--mono)" id="egr-count-lbl"></div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th style="width:28px"></th>
+        <th>Tipo</th><th>Referencia</th><th>Fecha</th>
+        <th>Proveedor / Contratista</th><th>Descripción</th>
+        <th>Lote / Etapa</th><th class="td-r">Importe</th><th>Estatus</th>
+      </tr></thead>
+      <tbody id="egr-hist-tbody"></tbody>
+    </table>
+    <div style="display:flex;justify-content:flex-end;gap:18px;padding:9px 14px;background:var(--bg2);border-top:1px solid var(--border)">
+      <div><span style="font-size:8px;color:var(--text3);font-family:var(--display);text-transform:uppercase;letter-spacing:.5px">Autorizado</span> <span class="td-mono td-amber" id="egr-tot-aut" style="font-size:12px;margin-left:6px">—</span></div>
+      <div><span style="font-size:8px;color:var(--text3);font-family:var(--display);text-transform:uppercase;letter-spacing:.5px">Pagado</span> <span class="td-mono td-green" id="egr-tot-pag" style="font-size:12px;margin-left:6px">—</span></div>
+      <div><span style="font-size:8px;color:var(--accent2);font-family:var(--display);text-transform:uppercase;letter-spacing:.5px">Total</span> <span class="td-mono" id="egr-tot-total" style="font-size:13px;font-weight:700;color:var(--accent2);margin-left:6px">—</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app-layout -->
+</div><!-- /app -->
+
+<!-- UPLOAD CSV -->
+<div class="mo" id="mo-upload">
+  <div class="mo-box">
+    <div class="mo-title">Cargar prototipo CSV</div>
+    <div class="fg">
+      <div><label class="fl">Identificador</label><input class="fi" id="ul-lote" placeholder="POSITANO, RAVELLO…"/></div>
+      <div><label class="fl">Nombre prototipo</label><input class="fi" id="ul-proto" placeholder="POSITANO…"/></div>
+    </div>
+    <div class="upload-zone" id="up-zone" style="margin-top:10px" onclick="document.getElementById('up-file').click()">
+      <input type="file" id="up-file" accept=".csv" onchange="handleUpFile(this.files[0])"/>
+      <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📂</div>
+      <div id="up-label" style="font-size:11px;color:var(--text2)">Arrastra el CSV o haz clic</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:3px">Carga masiva de egresos por proveedor y cuenta</div>
+    </div>
+    <div id="up-preview" style="font-size:10px;color:var(--text3);margin-top:6px;padding:6px 9px;background:var(--bg3);border-radius:5px;display:none"></div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-upload')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="up-confirm" disabled style="opacity:.5" onclick="confirmUpload()">Cargar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONCEPTO -->
+<div class="mo" id="mo-concepto">
+  <div class="mo-box mo-box-lg">
+    <div class="mo-title" id="mc-title">Nuevo egreso</div>
+    <div class="fg">
+      <div><label class="fl">Clave</label><input class="fi" id="mc-clave" placeholder="EGR-001"/></div>
+      <div><label class="fl">Cuenta</label><select class="fi" id="mc-cuenta"></select></div>
+      <div><label class="fl">Lote asignado</label><select class="fi" id="mc-lote"></select></div>
+      <div class="fg-full"><label class="fl">Concepto</label><input class="fi" id="mc-desc" placeholder="Descripción del gasto"/></div>
+      <div class="fg-full"><label class="fl">Proveedor</label><input class="fi" id="mc-prov" placeholder="Razón social o proveedor"/></div>
+      <div><label class="fl">Unidad</label><input class="fi" id="mc-unidad" placeholder="M2, M3, Ml…"/></div>
+      <div><label class="fl">Cantidad</label><input class="fi" id="mc-cant" type="number" step="0.01"/></div>
+      <div><label class="fl">Precio unitario ($)</label><input class="fi" id="mc-precio" type="number" step="0.01"/></div>
+      <div><label class="fl">Estatus</label><select class="fi" id="mc-status"><option value="pendiente">Pendiente</option><option value="ordenado">Ordenado</option><option value="pagado">Pagado</option></select></div>
+      <div><label class="fl">Importe</label><input class="fi" id="mc-imp" readonly style="color:var(--accent2);background:var(--bg)"/></div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-danger btn-sm" id="mc-del" style="display:none;margin-right:auto" onclick="catDel()">Eliminar</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-concepto')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="catSave()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NUEVA ESTIMACIÓN -->
+<div class="mo" id="mo-nueva-est">
+  <div class="mo-box">
+    <div class="mo-title">Nueva estimación</div>
+    <div class="fg">
+      <div><label class="fl">Número</label><input class="fi" id="ne-num" type="number" min="1"/></div>
+      <div><label class="fl">Etapa</label>
+        <select class="fi" id="ne-etapa">
+          <option value="E2">Etapa 2</option>
+          <option value="E1">Etapa 1</option>
+
+
+
+        </select>
+      </div>
+      <div><label class="fl">Lote</label>
+        <select class="fi" id="ne-lote">
+          <option value="">— Seleccionar lote —</option>
+          <optgroup label="POSITANO (L-47 a L-53)">
+            <option value="L-47">L-47</option><option value="L-48">L-48</option><option value="L-49">L-49</option><option value="L-50">L-50</option><option value="L-51">L-51</option><option value="L-52">L-52</option><option value="L-53">L-53</option>
+          </optgroup>
+          <optgroup label="RAVELLO (L-30 a L-34)">
+            <option value="L-30">L-30</option><option value="L-31">L-31</option><option value="L-32">L-32</option><option value="L-33">L-33</option><option value="L-34">L-34</option>
+          </optgroup>
+        </select>
+      </div>
+      <div><label class="fl">Prototipo</label>
+        <select class="fi" id="ne-proto">
+          <option value="POSITANO">POSITANO</option>
+          <option value="RAVELLO">RAVELLO</option>
+          <option value="SORRENTO">SORRENTO</option>
+        </select>
+      </div>
+      <div><label class="fl">Contratista</label><input class="fi" id="ne-cont" placeholder="Nombre…"/></div>
+      <div><label class="fl">Fecha inicio</label><input class="fi" id="ne-fi" type="date"/></div>
+      <div><label class="fl">Fecha fin</label><input class="fi" id="ne-ff" type="date"/></div>
+      <div class="fg-full"><label class="fl">Notas</label><input class="fi" id="ne-notas" placeholder="Observaciones…"/></div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-nueva-est')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="createEst()">Crear estimación</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR PAGO -->
+<div class="mo" id="mo-pago">
+  <div class="mo-box" style="width:480px;max-width:96vw">
+    <div class="mo-title">Registrar Pago</div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px">
+      <div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3)">Clave OC</div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3)">Importe</div>
+      <div style="font-size:13px;font-family:var(--mono);font-weight:700;color:var(--accent3)" id="mp-clave">—</div>
+      <div style="font-size:13px;font-family:var(--mono);font-weight:700;color:var(--accent2)" id="mp-importe">—</div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-top:6px">Concepto</div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-top:6px">Proveedor</div>
+      <div style="font-size:10px;color:var(--text)" id="mp-concepto">—</div>
+      <div style="font-size:10px;color:var(--text2)" id="mp-proveedor">—</div>
+    </div>
+    <div class="fg">
+      <div><label class="fl">Fecha de pago</label><input class="fi" id="mp-fecha" type="date"/></div>
+      <div><label class="fl">Referencia / No. transferencia</label><input class="fi" id="mp-ref" placeholder="TRF-00123, Cheque #45…"/></div>
+      <div class="fg-full"><label class="fl">Banco / Cuenta origen</label><input class="fi" id="mp-banco" placeholder="BBVA, HSBC, Efectivo…"/></div>
+      <div class="fg-full"><label class="fl">Notas <span style="font-size:9px;color:var(--text3)">(opcional)</span></label><input class="fi" id="mp-notas" placeholder="Observaciones del pago…"/></div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-pago')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmarPago()">✓ Confirmar pago</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CARGAR PRESUPUESTOS -->
+<div class="mo" id="mo-presupuestos-upload">
+  <div class="mo-box" style="width:560px;max-width:96vw">
+    <div class="mo-title">Cargar Presupuestos (CSV)</div>
+    <div class="fg">
+      <div class="fg-full">
+        <label class="fl">Archivo CSV</label>
+        <div class="upload-zone" id="pres-upload-zone" onclick="document.getElementById('pres-upload-file').click()">
+          <input type="file" id="pres-upload-file" accept=".csv" onchange="handlePresupuestosFile(this.files[0])"/>
+          <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📊</div>
+          <div id="pres-upload-label" style="font-size:11px;color:var(--text2)">Arrastra el CSV o haz clic</div>
+          <div style="font-size:9px;color:var(--text3);margin-top:3px">Columnas: clave, concepto, partida, subpartida, cuenta, lote, importe</div>
+        </div>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-presupuestos-upload')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="closeMo('mo-presupuestos-upload');renderEgresos()">✓ Cargar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CARGAR ÓRDENES DE COMPRA -->
+<!-- MODAL: NUEVA / EDITAR ORDEN DE COMPRA — multi-concepto -->
+<div class="mo" id="mo-oc">
+  <div class="mo-box" style="width:820px;max-width:97vw">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div class="mo-title" id="mo-oc-title" style="margin-bottom:0">Nueva Orden de Compra</div>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+        <span style="font-size:9px;color:var(--text3);font-family:var(--display);letter-spacing:.5px;text-transform:uppercase">Estatus</span>
+        <select class="fi" id="oc-estatus" style="width:120px;font-size:11px;padding:4px 8px">
+          <option value="borrador">Borrador</option>
+          <option value="revisada">Revisada</option>
+          <option value="autorizada">Autorizada</option>
+          <option value="pagada">Pagada</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ① ENCABEZADO -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:7px;margin-bottom:12px">
+      <div><label class="fl">N° OC *</label><input class="fi" id="oc-num" placeholder="OC-001"/></div>
+      <div><label class="fl">Fecha *</label><input class="fi" id="oc-fecha" type="date"/></div>
+      <div><label class="fl">Proveedor / Razón Social *</label><input class="fi" id="oc-proveedor" placeholder="Nombre del proveedor…"/></div>
+      <div><label class="fl">RFC</label><input class="fi" id="oc-rfc" placeholder="Opcional"/></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <label class="fl">Descripción general de la OC</label>
+      <input class="fi" id="oc-descripcion" placeholder="Descripción general o referencia de la orden de compra…"/>
+    </div>
+
+    <!-- ② CONCEPTOS -->
+    <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-family:var(--display);margin-bottom:7px;display:flex;align-items:center;gap:8px">
+      Conceptos
+      <button class="btn btn-ghost btn-sm" style="font-size:9px;padding:2px 8px" onclick="ocAddItem()">+ Agregar concepto</button>
+      <span style="margin-left:auto;font-size:9px;color:var(--text3);font-weight:400">IVA por OC:
+        <select id="oc-iva" onchange="ocRecalcTotals()" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 5px;color:var(--text);font-size:9px;outline:none;margin-left:3px">
+          <option value="exento">Exento (vivienda)</option>
+          <option value="16">IVA 16%</option>
+          <option value="0">Sin IVA (0%)</option>
+        </select>
+      </span>
+    </div>
+
+    <!-- Tabla de conceptos dinámica -->
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;overflow:hidden;margin-bottom:10px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)">
+          <th style="padding:6px 8px;text-align:left;font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);min-width:160px">Concepto</th>
+          <th style="padding:6px 8px;text-align:left;font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);min-width:180px">Cuenta del catálogo</th>
+          <th style="padding:6px 8px;text-align:left;font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);min-width:90px">Lote</th>
+          <th style="padding:6px 8px;text-align:right;font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);min-width:110px">Importe $</th>
+          <th style="width:30px"></th>
+        </tr></thead>
+        <tbody id="oc-items-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Totales -->
+    <div style="display:flex;justify-content:flex-end;gap:16px;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:7px;margin-bottom:12px">
+      <div style="text-align:right"><div style="font-size:8px;color:var(--text3);font-family:var(--display);text-transform:uppercase;letter-spacing:.5px">Subtotal</div><div style="font-family:var(--mono);font-size:13px;font-weight:500" id="oc-tot-sub">$0.00</div></div>
+      <div style="text-align:right"><div style="font-size:8px;color:var(--text3);font-family:var(--display);text-transform:uppercase;letter-spacing:.5px">IVA</div><div style="font-family:var(--mono);font-size:13px;font-weight:500;color:var(--accent3)" id="oc-tot-iva">$0.00</div></div>
+      <div style="text-align:right"><div style="font-size:8px;color:var(--accent2);font-family:var(--display);text-transform:uppercase;letter-spacing:.5px">Total</div><div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent2)" id="oc-tot-total">$0.00</div></div>
+    </div>
+
+    <!-- ③ CONDICIONES DE PAGO Y REFERENCIAS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin-bottom:8px">
+      <div><label class="fl">Forma de pago</label>
+        <select class="fi" id="oc-forma-pago" style="font-size:11px">
+          <option value="">— No especificado —</option>
+          <option value="transferencia">Transferencia</option>
+          <option value="cheque">Cheque</option>
+          <option value="efectivo">Efectivo</option>
+          <option value="credito">Crédito</option>
+        </select>
+      </div>
+      <div><label class="fl">Fecha estimada pago</label><input class="fi" id="oc-fecha-pago" type="date"/></div>
+      <div><label class="fl">N° Factura</label><input class="fi" id="oc-factura" placeholder="FAC-001…"/></div>
+      <div><label class="fl">Autorizado por</label><input class="fi" id="oc-autorizado-por" placeholder="Nombre…"/></div>
+    </div>
+    <div><label class="fl">Notas / Observaciones</label><input class="fi" id="oc-notas" placeholder="Condiciones, alcance, observaciones…"/></div>
+
+    <input type="hidden" id="mo-oc-edit-id" value=""/>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-oc')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveOC()">Guardar OC</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMPORTAR OC MASIVO CSV -->
+<div class="mo" id="mo-oc-upload">
+  <div class="mo-box" style="width:620px;max-width:96vw">
+    <div class="mo-title">Importar Órdenes de Compra (CSV)</div>
+    <div style="background:rgba(79,143,255,.07);border:1px solid rgba(79,143,255,.2);border-radius:7px;padding:10px 14px;margin-bottom:12px;font-size:10px;color:var(--text2);line-height:1.7">
+      Una fila por concepto. Si varias filas tienen el mismo <strong>NumOC</strong>, se agrupa en una sola OC con múltiples conceptos.<br>
+      Los datos de encabezado (proveedor, fecha…) solo se necesitan en la primera fila de cada OC.
+    </div>
+    <div class="fg">
+      <div class="fg-full">
+        <label class="fl">Archivo CSV</label>
+        <div class="upload-zone" id="oc-upload-zone" onclick="document.getElementById('oc-upload-file').click()">
+          <input type="file" id="oc-upload-file" accept=".csv" onchange="handleOCFile(this.files[0])"/>
+          <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📦</div>
+          <div id="oc-upload-label" style="font-size:11px;color:var(--text2)">Arrastra el CSV o haz clic</div>
+          <div style="font-size:9px;color:var(--text3);margin-top:4px;line-height:1.7">
+            <strong>Columnas requeridas:</strong> NumOC · Fecha · Proveedor · Concepto · CuentaClave · Importe<br>
+            <strong>Opcionales:</strong> RFC · Descripcion · IVA · Lote · FormaPago · FechaPago · Estatus · Factura · AutorizadoPor · Notas · NotasLinea
+          </div>
+        </div>
+        <div id="oc-upload-preview" style="display:none;font-size:10px;color:var(--text2);margin-top:8px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;line-height:1.8;max-height:160px;overflow-y:auto"></div>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-oc-upload')">Cancelar</button>
+      <button class="btn btn-ghost btn-sm" onclick="descargarPlantillaOC()">⬇ Plantilla</button>
+      <button class="btn btn-primary btn-sm" id="oc-upload-confirm" disabled style="opacity:.5" onclick="confirmarImportOC()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CARGAR EGRESOS (LEGACY) -->
+<div class="mo" id="mo-cat-upload" style="display:none">
+  <div class="mo-box" style="width:560px;max-width:96vw">
+    <div class="mo-title">Cargar egresos por CSV</div>
+    <div class="fg">
+      <div class="fg-full"><label class="fl">Descripción de carga</label>
+        <input class="fi" id="cu-nombre" placeholder="Egresos abril 2026…"/>
+      </div>
+      <div class="fg-full">
+        <label class="fl">Archivo CSV</label>
+        <div class="upload-zone" id="cu-zone" onclick="document.getElementById('cu-file').click()">
+          <input type="file" id="cu-file" accept=".csv" onchange="handleCuFile(this.files[0])"/>
+          <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📂</div>
+          <div id="cu-label" style="font-size:11px;color:var(--text2)">Arrastra el CSV o haz clic</div>
+          <div style="font-size:9px;color:var(--text3);margin-top:3px">Columnas: Clave, Concepto, Proveedor, Cuenta, Lote, Unidad, Cantidad, PrecioUnitario, Estatus</div>
+        </div>
+        <div id="cu-preview" style="display:none;font-size:10px;color:var(--text3);margin-top:6px;padding:6px 9px;background:var(--bg3);border-radius:5px"></div>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-cat-upload')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="cu-confirm" disabled style="opacity:.5" onclick="confirmCatUpload()">Cargar egresos</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NUEVO CONTRATO -->
+<div class="mo" id="mo-contrato">
+  <div class="mo-box mo-box-lg">
+    <div class="mo-title" id="mc-cont-title">Nuevo contrato</div>
+    <div class="fg">
+      <div><label class="fl">No. de contrato</label><input class="fi" id="ct-num" placeholder="CTR-001…"/></div>
+      <div><label class="fl">Lote</label>
+        <select class="fi" id="ct-lote" onchange="buildPaqueteChecks([]);recalcContratoMonto();updatePlantaSelector()">
+          <option value="">— Seleccionar lote —</option>
+        </select>
+      </div>
+      <div id="ct-planta-div" style="display:none"><label class="fl">Planta/Área</label>
+        <select class="fi" id="ct-planta" onchange="recalcContratoMonto()">
+          <option value="completa">Completa</option>
+          <option value="a">Planta A (Baja)</option>
+          <option value="b">Planta B (Alta)</option>
+          <option value="solario">Solario</option>
+        </select>
+      </div>
+      <div class="fg-full"><label class="fl">Contratista (nombre o razón social)</label><input class="fi" id="ct-contratista" placeholder="Nombre o razón social…"/></div>
+      <div><label class="fl">RFC del contratista</label><input class="fi" id="ct-rfc" placeholder="XAXX010101000…"/></div>
+      <div><label class="fl">Fondo de garantía (%)</label><input class="fi" id="ct-fg" type="number" step="0.1" min="0" max="100" value="5" placeholder="5"/></div>
+      <div class="fg-full">
+        <label class="fl">Paquetes que cubre</label>
+        <div id="ct-paquetes-wrap" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:9px;max-height:150px;overflow-y:auto"></div>
+      </div>
+      <div><label class="fl">Alcance</label>
+        <select class="fi" id="ct-alcance">
+          <option value="lote">Por lote completo (A+B — obra civil)</option>
+          <option value="unidad">Por unidad (A o B — acabados/instalaciones)</option>
+        </select>
+      </div>
+      <div><label class="fl">Monto contratado ($)</label><input class="fi" id="ct-monto" type="number" step="0.01" readonly style="color:var(--accent2);background:var(--bg)"/></div>
+      <div><label class="fl">Anticipo ($) <span style="font-size:9px;color:var(--text3)">(opcional)</span></label><input class="fi" id="ct-anticipo" type="number" step="0.01" placeholder="0.00"/></div>
+      <div><label class="fl">¿Aplica ISR? <span style="font-size:9px;color:var(--text3)">(retención)</span></label>
+        <select class="fi" id="ct-isr-aplica" onchange="document.getElementById('ct-isr-tasa-div').style.display = this.value === 'si' ? 'block' : 'none'">
+          <option value="no">No</option>
+          <option value="si">Sí</option>
+        </select>
+      </div>
+      <div id="ct-isr-tasa-div" style="display:none"><label class="fl">Tasa ISR (%) <span style="font-size:9px;color:var(--text3)">(ej: 10)</span></label><input class="fi" id="ct-isr-tasa" type="number" step="0.1" min="0" max="100" placeholder="10" value="10"/></div>
+      <div><label class="fl">Fecha inicio</label><input class="fi" id="ct-fi" type="date"/></div>
+      <div><label class="fl">Fecha fin</label><input class="fi" id="ct-ff" type="date"/></div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-danger btn-sm" id="ct-del" style="display:none;margin-right:auto" onclick="delContrato()">Eliminar</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-contrato')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveContrato()">Guardar contrato</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOTE -->
+<div class="mo" id="mo-lote">
+  <div class="mo-box">
+    <div class="mo-title" id="mo-lote-title">Agregar lote</div>
+    <div class="fg">
+      <div><label class="fl">Clave del lote</label><input class="fi" id="nl-clave" placeholder="L-47, L-30…"/></div>
+      <div><label class="fl">Etapa</label>
+        <select class="fi" id="nl-etapa">
+          <option value="E1">Etapa 1</option>
+          <option value="E2" selected>Etapa 2</option>
+        </select>
+      </div>
+      <div><label class="fl">Prototipo</label>
+        <select class="fi" id="nl-proto">
+          <option value="POSITANO">POSITANO</option>
+          <option value="SORRENTO">SORRENTO</option>
+          <option value="RAVELLO">RAVELLO</option>
+        </select>
+      </div>
+      <div><label class="fl">Fecha inicio <span style="font-size:9px;color:var(--text3)">(opcional)</span></label>
+        <input class="fi" id="nl-fi" type="date"/>
+      </div>
+      <div><label class="fl">Fecha fin <span style="font-size:9px;color:var(--text3)">(opcional)</span></label>
+        <input class="fi" id="nl-ff" type="date"/>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-danger btn-sm" id="nl-del" style="display:none;margin-right:auto" onclick="delLote()">Eliminar lote</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-lote')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="addLote()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NUEVA ESTIMACIÓN -->
+<div class="mo" id="mo-estimacion">
+  <div class="mo-box mo-box-lg">
+    <div class="mo-title">Nueva estimación</div>
+    <div class="fg">
+      <div><label class="fl">Número</label><input class="fi" id="ne-num" type="number" min="1"/></div>
+      <div><label class="fl">Lote</label>
+        <select class="fi" id="ne-lote-sel" onchange="onNeLoteChange()">
+          <option value="">— Seleccionar lote —</option>
+        </select>
+      </div>
+      <div><label class="fl">Contrato <span style="font-size:9px;color:var(--text3)">(opcional)</span></label>
+        <select class="fi" id="ne-contrato" onchange="onNeContratoChange()">
+          <option value="">— Sin contrato asignado —</option>
+        </select>
+      </div>
+      <div id="ne-planta-div" style="display:none"><label class="fl">Planta/Área</label>
+        <select class="fi" id="ne-planta">
+          <option value="completa">Completa</option>
+          <option value="a">Planta A (Baja)</option>
+          <option value="b">Planta B (Alta)</option>
+          <option value="solario">Solario</option>
+        </select>
+      </div>
+      <div><label class="fl">Contratista</label><input class="fi" id="ne-contratista-display" placeholder="Nombre del contratista…"/></div>
+      <div><label class="fl">Periodo inicio</label><input class="fi" id="ne-fi" type="date"/></div>
+      <div><label class="fl">Periodo fin</label><input class="fi" id="ne-ff" type="date"/></div>
+      <div><label class="fl">IVA</label>
+        <select class="fi" id="ne-iva">
+          <option value="exento">Exento de IVA (vivienda)</option>
+          <option value="16">IVA 16%</option>
+          <option value="0">Sin IVA (0%)</option>
+        </select>
+      </div>
+      <div class="fg-full"><label class="fl">Notas</label><input class="fi" id="ne-notas" placeholder="Observaciones opcionales…"/></div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-estimacion')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="createEst()">Crear estimación</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GASTO LOTE TERMINADO -->
+<div class="mo" id="mo-gasto-bloq">
+  <div class="mo-box">
+    <div class="mo-title" id="mgb-title">Registrar gasto total ejecutado</div>
+    <div style="font-size:10px;color:var(--text2);margin-bottom:12px;padding:8px 10px;background:var(--bg3);border-radius:6px">
+      Este lote está <strong style="color:var(--accent2)">terminado y vendido</strong>. Solo puedes registrar el gasto total ejecutado para efectos de control presupuestal.
+    </div>
+    <input type="hidden" id="mgb-clave"/>
+    <div class="fg">
+      <div class="fg-full"><label class="fl">Lote</label><input class="fi" id="mgb-lote-display" readonly style="background:var(--bg);color:var(--text2)"/></div>
+      <div class="fg-full"><label class="fl">Gasto total ejecutado ($) <span style="font-size:9px;color:var(--text3)">monto real gastado en la vivienda</span></label>
+        <input class="fi" id="mgb-monto" type="number" step="0.01" placeholder="0.00"/>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-gasto-bloq')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveGastoBloq()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./rivieri_erp2_v11_assets/js/app.js"></script>
+
+<!-- MODAL: CARGAR CATÁLOGO DE PRESUPUESTO -->
+<div class="mo" id="mo-pres-upload">
+  <div class="mo-box" style="width:580px;max-width:96vw">
+    <div class="mo-title">Cargar catálogo de presupuesto (CSV)</div>
+    <div class="fg">
+      <div class="fg-half">
+        <label class="fl">Nombre del catálogo</label>
+        <input class="fi" id="pu-nombre" placeholder="POSITANO 50 E2 · 2026"/>
+      </div>
+      <div class="fg-half">
+        <label class="fl">Prototipo</label>
+        <select class="fi" id="pu-proto" onchange="buildPresLotes()">
+          <option value="POSITANO">POSITANO</option>
+          <option value="SORRENTO">SORRENTO</option>
+          <option value="RAVELLO">RAVELLO</option>
+        </select>
+      </div>
+      <div class="fg-full">
+        <label class="fl">Lotes que aplican</label>
+        <div style="display:flex;gap:6px;margin-bottom:5px">
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;padding:2px 7px" onclick="presSelectAll()">Todos</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:9px;padding:2px 7px" onclick="presSelectNone()">Ninguno</button>
+          <span style="font-size:9px;color:var(--text3);margin-left:auto;align-self:center" id="pu-sel-count">0 lotes seleccionados</span>
+        </div>
+        <div id="pu-lotes-inner" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px;max-height:120px;overflow-y:auto"></div>
+      </div>
+      <div class="fg-full">
+        <label class="fl">Archivo CSV</label>
+        <div class="upload-zone" id="pu-zone" onclick="document.getElementById('pu-file').click()">
+          <input type="file" id="pu-file" accept=".csv" onchange="handlePresFile(this.files[0])"/>
+          <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📂</div>
+          <div id="pu-label" style="font-size:11px;color:var(--text2)">Arrastra el CSV o haz clic</div>
+          <div style="font-size:9px;color:var(--text3);margin-top:3px">Columnas requeridas: ClavePaquete · Paquete · ClaveConcepto · Concepto · Cantidad · Unidad · PrecioUnitario</div>
+        </div>
+        <div id="pu-preview" style="display:none;font-size:10px;color:var(--text3);margin-top:6px;padding:6px 9px;background:var(--bg3);border-radius:5px"></div>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-pres-upload')">Cancelar</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadPresupuestoViv()">⬇ Descargar CSV</button>
+      <button class="btn btn-primary btn-sm" id="pu-confirm" disabled style="opacity:.5" onclick="confirmPresUpload()">Cargar catálogo</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: CARGAR PRESUPUESTO URBANIZACIÓN CSV -->
+<div class="mo" id="mo-urb-pres-upload">
+  <div class="mo-box" style="width:620px;max-width:96vw">
+    <div class="mo-title">Cargar presupuesto de Urbanización (CSV)</div>
+    <div class="fg">
+      <div class="fg-half">
+        <label class="fl">Modo de carga</label>
+        <select class="fi" id="upu-modo">
+          <option value="agregar">Agregar a conceptos existentes</option>
+          <option value="reemplazar">Reemplazar todo (borra conceptos sin contratos)</option>
+        </select>
+      </div>
+      <div class="fg-half">
+        <label class="fl">Etapa por defecto (si CSV no incluye Etapa)</label>
+        <select class="fi" id="upu-etapa-default">
+          <option value="E0">Etapa 0 — Infraestructura Común</option>
+          <option value="E1">Etapa 1</option>
+          <option value="E2" selected>Etapa 2</option>
+        </select>
+      </div>
+      <div class="fg-full">
+        <label class="fl">Archivo CSV</label>
+        <div class="upload-zone" id="upu-zone" onclick="document.getElementById('upu-file').click()">
+          <input type="file" id="upu-file" accept=".csv" onchange="handleUrbPresFile(this.files[0])"/>
+          <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📂</div>
+          <div id="upu-label" style="font-size:11px;color:var(--text2)">Arrastra el CSV o haz clic</div>
+          <div style="font-size:9px;color:var(--text3);margin-top:4px;line-height:1.6">
+            Columnas requeridas: <strong>Clave · Subcuenta · Concepto · Presupuesto</strong><br>
+            Columnas opcionales: Etapa · Partida · Subpartida · CuentaClave · Cuenta · Nota
+          </div>
+        </div>
+        <div id="upu-preview" style="display:none;font-size:10px;margin-top:8px;padding:8px 10px;background:var(--bg3);border-radius:5px;line-height:1.8"></div>
+      </div>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-urb-pres-upload')">Cancelar</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadPresupuestoUrb()">⬇ Descargar CSV</button>
+      <button class="btn btn-primary btn-sm" id="upu-confirm" disabled style="opacity:.5" onclick="confirmUrbPresUpload()">Cargar conceptos</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMPORTAR HISTORIAL DE ESTIMACIONES (carga masiva) -->
+<div class="mo" id="mo-import-est">
+  <div class="mo-box" style="width:680px;max-width:96vw">
+    <div class="mo-title">⬆ Importar historial de estimaciones — Vivienda</div>
+
+    <div style="background:rgba(79,143,255,.07);border:1px solid rgba(79,143,255,.2);border-radius:7px;padding:10px 14px;margin-bottom:14px;font-size:10px;color:var(--text2);line-height:1.7">
+      Sube un CSV o Excel con todas las estimaciones ya ejecutadas. El sistema crea automáticamente cada estimación y registra las cantidades por concepto.<br>
+      <span style="color:var(--accent3)">Importante:</span> si ya existe una estimación con el mismo número y lote, se <strong>omite</strong> (no sobreescribe).
+    </div>
+
+    <!-- Modo de importación -->
+    <div class="fg" style="margin-bottom:10px">
+      <div class="fg-full">
+        <label class="fl">Modo de importación</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;padding:5px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg3)">
+            <input type="radio" name="imp-modo" id="imp-modo-csv" value="csv" checked onchange="onImpModoChange()" style="accent-color:var(--accent)"/> CSV (una fila por concepto)
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;padding:5px 10px;border:1px solid var(--border);border-radius:5px;background:var(--bg3)">
+            <input type="radio" name="imp-modo" id="imp-modo-resumen" value="resumen" onchange="onImpModoChange()" style="accent-color:var(--accent)"/> CSV resumen (una fila por estimación + % paquete)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zona de carga -->
+    <div class="fg" style="margin-bottom:10px">
+      <div class="fg-full">
+        <label class="fl">Archivo</label>
+        <div class="upload-zone" id="imp-est-zone" onclick="document.getElementById('imp-est-file').click()">
+          <input type="file" id="imp-est-file" accept=".csv,.xlsx,.xls" onchange="handleImportEstFile(this.files[0])"/>
+          <div style="font-size:18px;margin-bottom:5px;color:var(--text3)">📋</div>
+          <div id="imp-est-label" style="font-size:11px;color:var(--text2)">Arrastra el archivo o haz clic</div>
+          <div id="imp-est-cols-hint" style="font-size:9px;color:var(--text3);margin-top:4px;line-height:1.8">
+            Columnas CSV detalle: <strong>NumEst · Lote · Contratista · FechaInicio · FechaFin · IVA · Estado · ClavePaquete · ClaveConcepto · CantidadEjecutada</strong><br>
+            Columnas opcionales: Notas · Planta
+          </div>
+        </div>
+      </div>
+      <div class="fg-full" id="imp-est-preview" style="display:none">
+        <div style="font-size:10px;color:var(--text2);padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;line-height:1.8;max-height:180px;overflow-y:auto" id="imp-est-preview-txt"></div>
+      </div>
+    </div>
+
+    <div class="mo-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeMo('mo-import-est')">Cancelar</button>
+      <button class="btn btn-ghost btn-sm" onclick="descargarPlantillaImportEst()">⬇ Plantilla CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="descargarPlantillaResumenImportEst()">⬇ Plantilla resumen</button>
+      <button class="btn btn-primary btn-sm" id="imp-est-confirm" disabled style="opacity:.5" onclick="confirmarImportEst()">Importar estimaciones</button>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>
