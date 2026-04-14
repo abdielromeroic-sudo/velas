@@ -2205,9 +2205,10 @@ function renderPresupuesto(){
 
 function togglePresEtapa(key){
   pdCollapsed[key] = pdCollapsed[key]===false ? true : false;
-  // Si es un contrato de estimaciones, re-renderizar estimaciones
-  if(key.startsWith('est_contrato_')){
+  if(key.startsWith('est_contrato_') || key.startsWith('lote_grp_')){
     renderEstimaciones();
+  } else if(key.startsWith('urb_contrato_')){
+    renderUrbEstimaciones();
   } else {
     renderPresupuesto();
   }
