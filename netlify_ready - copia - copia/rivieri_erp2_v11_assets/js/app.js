@@ -1796,66 +1796,6 @@ function renderEstimaciones(){
           const collapseKey = 'est_contrato_' + contrato.id;
           const isOpen = pdCollapsed[collapseKey] !== false;
 
-          html += `
-          <div style="margin-bottom:0">
-            <div style="background:var(--bg2);border-bottom:1px solid var(--border);overflow:hidden">
-              <!-- Fila superior -->
-              <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none"
-                   onclick="togglePresEtapa('${collapseKey}')">
-                <span style="font-size:9px;color:var(--text3);transition:transform .15s;display:inline-block;transform:rotate(${isOpen?90:0}deg);width:10px;flex-shrink:0">▶</span>
-                <div style="flex:1;min-width:0">
-                  <div style="font-family:var(--display);font-size:11px;font-weight:800;color:var(--text)">
-                    ${contrato.num} — <span style="color:var(--text2);font-weight:600">${contrato.contratista}</span>
-                  </div>
-                  <div style="display:flex;gap:8px;margin-top:2px;flex-wrap:wrap">
-                    ${contrato.fi?`<span style="font-size:9px;color:var(--text3)">${contrato.fi} – ${contrato.ff||'…'}</span>`:''}
-                    ${estsDelContrato.length?`<span style="font-size:9px;color:var(--text3)">${estsDelContrato.length} estimación${estsDelContrato.length>1?'es':''}</span>`:'<span style="font-size:9px;color:var(--text3)">Sin estimaciones</span>'}
-                  </div>
-                </div>
-                <div style="flex:0 0 100px;display:flex;flex-direction:column;gap:3px;align-items:flex-end">
-                  <div style="width:100%;height:3px;background:var(--bg3);border-radius:2px">
-                    <div style="height:3px;border-radius:2px;width:${Math.min(100,avanceContrato).toFixed(1)}%;background:${colorAvance}"></div>
-                  </div>
-                  <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:${colorAvance}">${fmtPct(avanceContrato)}</span>
-                </div>
-                <div style="display:flex;gap:3px;flex-shrink:0" onclick="event.stopPropagation()">
-                  <button class="btn btn-ghost btn-sm" style="font-size:9px;padding:3px 6px" onclick="exportarCaratulaContrato('${contrato.id}')" title="Carátula">📄</button>
-                  <button class="btn btn-ghost btn-sm" style="font-size:9px;padding:3px 6px" onclick="exportarDesgloseContrato('${contrato.id}')" title="Desglose">📊</button>
-                  ${anticipoContrato>0?`<button class="btn btn-ghost btn-sm" style="font-size:9px;padding:3px 6px" onclick="exportarSolicitudAnticipo('${contrato.id}')" title="Anticipo">💰</button>`:''}
-                  <button class="btn btn-danger btn-sm" style="font-size:9px;padding:3px 6px" onclick="event.stopPropagation();deleteContratoWithValidation('${contrato.id}','${contrato.num}','${contrato.lote}')">🗑️</button>
-                </div>
-              </div>
-              <!-- KPIs siempre visibles -->
-              <div style="display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);background:rgba(0,0,0,.12)">
-                <div style="padding:7px 12px;border-right:1px solid var(--border)">
-                  <div style="font-size:7px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);margin-bottom:3px">Importe contrato</div>
-                  <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text)">${fmtP(montoContrato)}</div>
-                </div>
-                <div style="padding:7px 12px;border-right:1px solid var(--border)">
-                  <div style="font-size:7px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);margin-bottom:3px">Anticipo</div>
-                  <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent3)">${fmtP(anticipoContrato)}</div>
-                  ${anticipoContrato>0?`<div style="font-size:8px;color:var(--text3);font-family:var(--mono)">${((anticipoContrato/montoContrato)*100).toFixed(0)}%</div>`:'<div style="font-size:8px;color:var(--text3)">Sin anticipo</div>'}
-                </div>
-                <div style="padding:7px 12px;border-right:1px solid var(--border)">
-                  <div style="font-size:7px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);margin-bottom:3px">Estimado acum.</div>
-                  <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent2)">${fmtP(cobradoContrato)}</div>
-                  <div style="font-size:8px;color:var(--text3);font-family:var(--mono)">${estsDelContrato.length} est.</div>
-                </div>
-                <div style="padding:7px 12px;border-right:1px solid var(--border)">
-                  <div style="font-size:7px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);margin-bottom:3px">Por estimar</div>
-                  <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:${saldoContrato<=0?'var(--accent2)':'var(--accent)'}">${fmtP(Math.max(0,saldoContrato))}</div>
-                  ${saldoContrato<=0?`<div style="font-size:8px;color:var(--accent2)">✓ Completo</div>`:`<div style="font-size:8px;color:var(--text3);font-family:var(--mono)">${(100-avanceContrato).toFixed(1)}% rest.</div>`}
-                </div>
-                <div style="padding:7px 12px">
-                  <div style="font-size:7px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-family:var(--display);margin-bottom:3px">% Avance</div>
-                  <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:${colorAvance}">${fmtPct(avanceContrato)}</div>
-                  <div style="height:3px;background:var(--bg3);border-radius:2px;margin-top:5px">
-                    <div style="height:3px;border-radius:2px;width:${Math.min(100,avanceContrato).toFixed(1)}%;background:${colorAvance}"></div>
-                  </div>
-                </div>
-              </div>
-            </div>`;
-      
       // Encabezado del contrato (colapsable)
       html += `
       <div style="margin-bottom:12px">
